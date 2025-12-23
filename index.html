@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tebarak Smart Center</title>
+
+    <link rel="stylesheet" href="styles.css" />
+
+    <style>
+      .group-builder {
+        display: flex;
+        gap: 20px;
+      }
+      .group-student-search {
+        width: 65%;
+      }
+      .selected-students-panel {
+        width: 30%;
+        background: #1e1e1e;
+        padding: 10px;
+        border-radius: 10px;
+      }
+      body.light .selected-students-panel {
+        background: #fff;
+        border: 1px solid #ddd;
+      }
+      #selected-students-list {
+        list-style: none;
+        padding: 0;
+      }
+      #selected-students-list li {
+        background: #333;
+        color: #fff;
+        padding: 7px;
+        margin-bottom: 5px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+      }
+      body.light #selected-students-list li {
+        background: #f2f2f2;
+        color: #222;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #2563eb;
+        padding: 12px 18px;
+        color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 0 10px #0004;
+        animation: fadeIn 0.3s ease;
+        z-index: 1000;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>📚 Tebarak Smart Center</h1>
+      <p id="theme-indicator">الوضع الحالي: <span id="theme-text"></span></p>
+
+      <nav class="tabs">
+        <button id="tab-students" class="tab-btn active">
+          👨‍🎓 إدارة الطلاب
+        </button>
+        <button id="tab-groups" class="tab-btn">👥 إدارة المجموعات</button>
+      </nav>
+    </header>
+
+    <!-- ====================== -->
+    <!-- تبويب الطلاب -->
+    <!-- ====================== -->
+    <section id="students-tab" class="tab-content active">
+      <div class="card">
+        <h2>➕ إضافة طالب جديد</h2>
+
+        <form id="form-add-student">
+          <input name="name" placeholder="اسم الطالب" required />
+          <input name="phone" placeholder="الهاتف" required />
+
+          <select name="stage" required>
+            <option value="">المرحلة</option>
+            <option>تأسيسي</option>
+            <option>ابتدائية</option>
+            <option>إعدادية</option>
+          </select>
+
+          <select name="subject" required>
+            <option value="">المادة</option>
+            <option>عربي</option>
+            <option>إنجليزي</option>
+            <option>رياضيات</option>
+            <option>علوم</option>
+            <option>دراسات</option>
+            <option>دين</option>
+          </select>
+
+          <input name="teacher" placeholder="اسم المدرس" required />
+
+          <button type="submit">📥 حفظ</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>📋 قائمة الطلاب</h2>
+
+        <input id="search-students" class="search-input" placeholder="بحث..." />
+
+        <table id="students-table">
+          <thead>
+            <tr>
+              <th>الكود</th>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>المرحلة</th>
+              <th>المادة</th>
+              <th>المدرس</th>
+              <th>دفع</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="export-container">
+          <button id="btn-export-students">📤 تصدير Excel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================== -->
+    <!-- تبويب المجموعات -->
+    <!-- ====================== -->
+    <section id="groups-tab" class="tab-content">
+      <div class="card">
+        <h2>➕ إنشاء مجموعة جديدة</h2>
+
+        <div class="group-builder">
+          <!-- الجزء الأيسر -->
+          <div class="group-student-search">
+            <form id="form-add-group">
+              <input name="title" placeholder="اسم المجموعة" required />
+
+              <select name="stage" required>
+                <option value="">المرحلة</option>
+                <option>تأسيسي</option>
+                <option>ابتدائية</option>
+                <option>إعدادية</option>
+              </select>
+
+              <select name="subject" required>
+                <option value="">المادة</option>
+                <option>عربي</option>
+                <option>إنجليزي</option>
+                <option>رياضيات</option>
+                <option>علوم</option>
+                <option>دراسات</option>
+              </select>
+
+              <input name="teacher" placeholder="اسم المدرس" required />
+
+              <select name="days" required>
+                <option value="">الأيام</option>
+                <option>السبت والثلاثاء</option>
+                <option>الأحد والأربعاء</option>
+                <option>الاثنين والخميس</option>
+              </select>
+
+              <input type="time" name="time" required />
+
+              <hr />
+
+              <input
+                id="search-students-in-group"
+                placeholder="🔍 بحث عن طالب..."
+              />
+
+              <div id="search-results-group"></div>
+
+              <button type="submit" style="margin-top: 10px">
+                📌 إنشاء المجموعة
+              </button>
+            </form>
+          </div>
+
+          <!-- الجزء الأيمن -->
+          <div class="selected-students-panel">
+            <h3>الطلاب المختارون</h3>
+            <ul id="selected-students-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- قائمة المجموعات -->
+      <div class="card">
+        <h2>📋 المجموعات الحالية 📋</h2>
+        <div id="groups-list" class="groups-grid"></div>
+      </div>
+
+      <!-- شاشة إدارة مجموعة -->
+      <div id="group-manage" class="card" style="display: none">
+        <h2 id="group-manage-title"></h2>
+
+        <table id="group-students-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>حضور</th>
+              <th>عدد الحصص</th>
+              <th>الغيابات</th>
+              <th>تقرير</th>
+              <th>دفع</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <script src="renderer.js"></script>
+    <div id="popup-add-student" class="popup" style="display:none;">
+  <div class="popup-box">
+    <h3>➕ إضافة طالب للمجموعة</h3>
+
+    <input id="popup-search" placeholder="ابحث عن طالب..." />
+
+    <div id="popup-results"></div>
+
+    <button id="popup-close" class="danger" style="margin-top:10px">
+      إغلاق
+    </button>
+  </div>
+</div>
+
+  </body>
+</html>
